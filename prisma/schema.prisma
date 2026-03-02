@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite + Prisma 5.x: enums not supported. Use String; values restricted via Zod.
+// Role: ADMIN | STAFF
+// LoanStatus: PENDING | APPROVED | ACTIVE | COMPLETED | REJECTED
+// PaymentSource: MANUAL | WEBHOOK
+// PaymentStatus: PENDING | APPROVED | REJECTED
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignedCustomers Customer[] @relation("AssignedStaff")
+  loansApproved     Loan[]     @relation("LoanApprovals")
+  customersCreated  Customer[] @relation("CustomerCreatedBy")
+  guarantorsCreated Guarantor[] @relation("GuarantorCreatedBy")
+  loansCreated      Loan[]     @relation("LoanCreatedBy")
+  paymentsApproved  Payment[]  @relation("PaymentApprovedBy")
+  paymentsCreated   Payment[]  @relation("PaymentCreatedBy")
+}
+
+model Customer {
+  id              String   @id @default(cuid())
+  fullName        String
+  phone           String
+  phoneNormalized String
+  email           String?
+  address         String?
+  bvn             String?
+  idType          String?
+  idNumber        String?
+  documentPath    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  createdById     String?
+  createdBy       User?    @relation("CustomerCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  assignedStaffId String?
+  assignedStaff   User?    @relation("AssignedStaff", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+
+  guarantors Guarantor[]
+  loans      Loan[]
+
+  @@index([phone])
+  @@index([phoneNormalized])
+  @@index([assignedStaffId])
+}
+
+model Guarantor {
+  id              String   @id @default(cuid())
+  customerId      String
+  customer        Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  fullName        String
+  phone           String
+  phoneNormalized String
+  relationship    String?
+  address         String?
+  documentPath    String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  createdById String?
+  createdBy   User?  @relation("GuarantorCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  loans       Loan[]
+
+  @@index([customerId])
+  @@index([phoneNormalized])
+}
+
+model Loan {
+  id                  String     @id @default(cuid())
+  customerId          String
+  customer            Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  guarantorId         String
+  guarantor           Guarantor  @relation(fields: [guarantorId], references: [id], onDelete: Restrict)
+  principal           Int
+  totalRepayable      Int
+  interestRatePercent Int?
+  totalDueAmount      Int?
+  dueDate             DateTime?
+  startDate           DateTime
+  endDate             DateTime
+  status              String     @default("PENDING")
+  approvedById        String?
+  approvedBy          User?      @relation("LoanApprovals", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt          DateTime?
+  disbursedAt         DateTime?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+
+  createdById String?
+  createdBy   User?  @relation("LoanCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+
+  payments Payment[]
+
+  @@index([customerId])
+  @@index([customerId, status])
+  @@index([status])
+}
+
+model Payment {
+  id           String        @id @default(cuid())
+  loanId       String
+  loan         Loan          @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  amount       Int
+  paymentDate  DateTime
+  source       String
+  status       String  @default("PENDING")
+  reference    String?       @unique
+  approvedById String?
+  approvedBy   User?         @relation("PaymentApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt   DateTime?
+  createdById  String?
+  createdBy    User?         @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([loanId])
+}

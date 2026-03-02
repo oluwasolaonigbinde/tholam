@@ -1,0 +1,11 @@
+# Microfinance Loan Collections
+
+- Read specs/context.md and specs/decisions.md before implementing.
+- Match existing patterns: getToken + checkAccess per route; Zod in lib/validations.ts.
+- Money = Int NGN. No Decimal for amounts.
+- Due date = disbursedAt + 1 month (EOM fallback).
+- Manual payments: STAFF creates PENDING; only ADMIN approval affects balance.
+- Slice 1: no webhook. Slice 2: webhooks.
+- Backward compatibility: totalDueAmount ?? totalRepayable; dueDate ?? endDate.
+- Balance = totalDue − sum(approved payments). Use getLoanTotals helper.
+- No new architecture layers. Keep it lean.
