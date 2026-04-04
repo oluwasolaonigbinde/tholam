@@ -1,15 +1,17 @@
+type PaymentSummary = {
+  amount: number;
+  status: string;
+};
+
 type LoanWithPayments = {
-  principal: number;
   totalRepayable: number;
   totalDueAmount: number | null;
-  endDate: Date;
-  dueDate: Date | null;
-  payments?: { amount: number; status: string }[];
+  payments?: PaymentSummary[];
 };
 
 export function getLoanTotals(
   loan: LoanWithPayments,
-  payments?: { amount: number; status: string }[]
+  payments?: PaymentSummary[]
 ): { totalDue: number; approvedPaid: number; balance: number } {
   const totalDue = loan.totalDueAmount ?? loan.totalRepayable;
   const list = payments ?? loan.payments ?? [];

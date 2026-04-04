@@ -1,15 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
 import { prisma } from "@/lib/db";
 import { canTransition } from "@/lib/loan-status";
 import { addOneMonthEOM } from "@/lib/due-date";
+import { getAuthToken } from "@/lib/session";
+import { createVirtualAccountForLoan } from "@/lib/payments-provider";
 import type { LoanStatus } from "@/lib/schema-types";
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  const token = await getAuthToken(req);
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (token.role !== "ADMIN") {
     return NextResponse.json({ error: "Only admin can change loan status" }, { status: 403 });
@@ -31,7 +32,7 @@ export async function PATCH(
 
   if (!loan) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  if (!canTransition(loan.status, newStatus)) {
+  if (!canTransition(loan.status as LoanStatus, newStatus)) {
     return NextResponse.json(
       {
         error: `Invalid transition: ${loan.status} → ${newStatus}. Allowed: PENDING→APPROVED/REJECTED, APPROVED→ACTIVE`,
@@ -50,7 +51,7 @@ export async function PATCH(
   } = { status: newStatus };
 
   if (newStatus === "APPROVED" || newStatus === "REJECTED") {
-    updateData.approvedById = token.sub!;
+    updateData.approvedById = token.sub;
     updateData.approvedAt = new Date();
   }
 
@@ -71,8 +72,24 @@ export async function PATCH(
     include: {
       customer: { select: { id: true, fullName: true } },
       guarantor: { select: { id: true, fullName: true } },
+      virtualAccount: true,
     },
   });
+
+  if (newStatus === "ACTIVE") {
+    const account = await createVirtualAccountForLoan(id);
+    await prisma.virtualAccount.create({
+      data: {
+        loanId: id,
+        provider: account.provider,
+        accountNumber: account.accountNumber,
+        accountName: account.accountName,
+        bankName: account.bankName,
+        providerAccountRef: account.providerAccountRef,
+        status: account.status,
+      },
+    });
+  }
 
   return NextResponse.json(updated);
 }

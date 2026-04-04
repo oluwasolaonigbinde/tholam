@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -12,6 +12,7 @@ datasource db {
 // LoanStatus: PENDING | APPROVED | ACTIVE | COMPLETED | REJECTED
 // PaymentSource: MANUAL | WEBHOOK
 // PaymentStatus: PENDING | APPROVED | REJECTED
+// VirtualAccountStatus: ACTIVE | SUSPENDED
 
 model User {
   id           String   @id @default(cuid())
@@ -101,13 +102,28 @@ model Loan {
   updatedAt           DateTime   @updatedAt
 
   createdById String?
-  createdBy   User?  @relation("LoanCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdBy   User?   @relation("LoanCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
-  payments Payment[]
+  payments       Payment[]
+  virtualAccount VirtualAccount?
 
   @@index([customerId])
   @@index([customerId, status])
   @@index([status])
+}
+
+model VirtualAccount {
+  id                 String   @id @default(cuid())
+  loanId             String   @unique
+  loan               Loan     @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  provider           String
+  accountNumber      String
+  accountName        String
+  bankName           String
+  providerAccountRef String   @unique
+  status             String   @default("ACTIVE")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
 }
 
 model Payment {
@@ -117,7 +133,8 @@ model Payment {
   amount       Int
   paymentDate  DateTime
   source       String
-  status       String  @default("PENDING")
+  status       String   @default("PENDING")
+  flagged      Boolean  @default(false)
   reference    String?       @unique
   approvedById String?
   approvedBy   User?         @relation("PaymentApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)

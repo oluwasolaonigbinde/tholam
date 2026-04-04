@@ -61,109 +61,106 @@ export function CustomerForm({ customer }: { customer?: { id: string; fullName: 
     }
   }
 
+  const inputClass = "w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all";
+  const labelClass = "block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5";
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-          Full Name *
-        </label>
-        <input
-          type="text"
-          value={form.fullName}
-          onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
-          required
-          className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
-        />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-          Phone *
-        </label>
-        <input
-          type="tel"
-          value={form.phone}
-          onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-          required
-          className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
-        />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-          Email
-        </label>
-        <input
-          type="email"
-          value={form.email}
-          onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-          className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
-        />
-      </div>
-      <div>
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-          Address
-        </label>
-        <textarea
-          value={form.address}
-          onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
-          rows={2}
-          className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
-        />
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div className="space-y-5">
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            BVN
-          </label>
+          <label className={labelClass}>Full Name *</label>
           <input
             type="text"
-            value={form.bvn}
-            onChange={(e) => setForm((f) => ({ ...f, bvn: e.target.value }))}
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
+            value={form.fullName}
+            onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))}
+            required
+            className={inputClass}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            ID Type
-          </label>
+          <label className={labelClass}>Phone *</label>
           <input
-            type="text"
-            value={form.idType}
-            onChange={(e) => setForm((f) => ({ ...f, idType: e.target.value }))}
-            placeholder="e.g. NIN, Voter's Card"
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
+            type="tel"
+            value={form.phone}
+            onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
+            required
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label className={labelClass}>Email</label>
+          <input
+            type="email"
+            value={form.email}
+            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+            className={inputClass}
+          />
+        </div>
+        <div>
+          <label className={labelClass}>Address</label>
+          <textarea
+            value={form.address}
+            onChange={(e) => setForm((f) => ({ ...f, address: e.target.value }))}
+            rows={2}
+            className={inputClass}
           />
         </div>
       </div>
-      <div>
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-          ID Number
-        </label>
-        <input
-          type="text"
-          value={form.idNumber}
-          onChange={(e) => setForm((f) => ({ ...f, idNumber: e.target.value }))}
-          className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
-        />
+
+      <div className="pt-2">
+        <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-4">Identification</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className={labelClass}>BVN</label>
+            <input
+              type="text"
+              value={form.bvn}
+              onChange={(e) => setForm((f) => ({ ...f, bvn: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>ID Type</label>
+            <input
+              type="text"
+              value={form.idType}
+              onChange={(e) => setForm((f) => ({ ...f, idType: e.target.value }))}
+              placeholder="e.g. NIN, Voter's Card"
+              className={inputClass}
+            />
+          </div>
+        </div>
+        <div className="mt-4">
+          <label className={labelClass}>ID Number</label>
+          <input
+            type="text"
+            value={form.idNumber}
+            onChange={(e) => setForm((f) => ({ ...f, idNumber: e.target.value }))}
+            className={inputClass}
+          />
+        </div>
       </div>
+
       {customer && (
-        <DocumentUpload
-          entity="customers"
-          entityId={customer.id}
-          currentPath={documentPath}
-          onUploaded={setDocumentPath}
-        />
+        <div className="pt-2">
+          <DocumentUpload
+            entity="customers"
+            entityId={customer.id}
+            currentPath={documentPath}
+            onUploaded={setDocumentPath}
+          />
+        </div>
       )}
+
       {staff.length > 0 && (
-        <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            Assigned Staff
-          </label>
+        <div className="pt-2">
+          <label className={labelClass}>Assigned Staff</label>
           <select
             value={form.assignedStaffId}
             onChange={(e) =>
               setForm((f) => ({ ...f, assignedStaffId: e.target.value }))
             }
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
+            className={inputClass}
           >
             <option value="">— None —</option>
             {staff.map((s) => (
@@ -174,11 +171,12 @@ export function CustomerForm({ customer }: { customer?: { id: string; fullName: 
           </select>
         </div>
       )}
-      <div className="flex gap-2">
+
+      <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-700/50">
         <button
           type="submit"
           disabled={loading}
-          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white font-medium rounded-lg"
+          className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold rounded-xl shadow-sm shadow-emerald-600/20 hover:shadow-md transition-all"
         >
           {loading ? "Saving..." : customer ? "Update" : "Create"}
         </button>
@@ -186,7 +184,7 @@ export function CustomerForm({ customer }: { customer?: { id: string; fullName: 
           <button
             type="button"
             onClick={() => router.back()}
-            className="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg"
+            className="px-5 py-2.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-600 transition-all"
           >
             Cancel
           </button>

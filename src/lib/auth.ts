@@ -5,6 +5,9 @@ import { prisma } from "./db";
 import type { Role } from "./schema-types";
 
 declare module "next-auth" {
+  interface User {
+    role: Role;
+  }
   interface Session {
     user: {
       id: string;
@@ -24,6 +27,7 @@ declare module "next-auth/jwt" {
 }
 
 export const authOptions: NextAuthOptions = {
+  trustHost: true,
   providers: [
     CredentialsProvider({
       name: "credentials",

@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
 import { prisma } from "@/lib/db";
 import { guarantorSchema, withPhoneNormalized } from "@/lib/validations";
+import { getAuthToken, type AuthenticatedToken } from "@/lib/session";
 
 async function checkAccess(
-  token: { sub: string; role: string },
+  token: AuthenticatedToken,
   customerId: string
 ) {
   const customer = await prisma.customer.findUnique({
@@ -20,7 +20,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  const token = await getAuthToken(req);
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id: customerId } = await params;
@@ -39,7 +39,7 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  const token = await getAuthToken(req);
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id: customerId } = await params;
@@ -63,7 +63,7 @@ export async function POST(
       ...rest,
       customerId,
       documentPath: documentPath || null,
-      createdById: token.sub!,
+      createdById: token.sub,
     },
   });
 

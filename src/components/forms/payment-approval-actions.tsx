@@ -7,7 +7,7 @@ import { useToastContext } from "@/components/toast-provider";
 type Payment = {
   id: string;
   amount: number;
-  paymentDate: string;
+  paymentDate: string | Date;
   status: string;
 };
 
@@ -50,15 +50,21 @@ export function PaymentApprovalActions({
       <button
         onClick={() => updateStatus("APPROVED")}
         disabled={loading}
-        className="px-2 py-1 text-sm bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white rounded"
+        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white rounded-lg shadow-sm transition-all"
       >
+        <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
         Approve
       </button>
       <button
         onClick={() => updateStatus("REJECTED")}
         disabled={loading}
-        className="px-2 py-1 text-sm bg-red-600 hover:bg-red-700 disabled:bg-red-400 text-white rounded"
+        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white rounded-lg shadow-sm transition-all"
       >
+        <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
         Reject
       </button>
     </div>

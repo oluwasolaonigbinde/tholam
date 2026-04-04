@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
 import { prisma } from "@/lib/db";
+import { getLoanTotals } from "@/lib/payments";
 import { paymentSchema } from "@/lib/validations";
+import { getAuthToken, type AuthenticatedToken } from "@/lib/session";
 
 async function checkAccess(
-  token: { sub: string; role: string },
+  token: AuthenticatedToken,
   loanId: string
 ) {
   const loan = await prisma.loan.findUnique({
@@ -20,7 +21,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  const token = await getAuthToken(req);
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id: loanId } = await params;
@@ -40,7 +41,7 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  const token = await getAuthToken(req);
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id: loanId } = await params;
@@ -49,7 +50,7 @@ export async function POST(
 
   const body = await req.json();
   const parsed = paymentSchema.safeParse({
-    amount: Number(body.amount),
+    amount: body.amount,
     paymentDate: body.paymentDate,
   });
   if (!parsed.success) {
@@ -61,7 +62,18 @@ export async function POST(
 
   const loan = await prisma.loan.findUnique({
     where: { id: loanId },
-    select: { id: true, status: true },
+    select: {
+      id: true,
+      status: true,
+      totalRepayable: true,
+      totalDueAmount: true,
+      payments: {
+        select: {
+          amount: true,
+          status: true,
+        },
+      },
+    },
   });
   if (!loan) return NextResponse.json({ error: "Loan not found" }, { status: 404 });
   if (loan.status !== "ACTIVE") {
@@ -71,14 +83,22 @@ export async function POST(
     );
   }
 
+  const { balance } = getLoanTotals(loan);
+  if (parsed.data.amount > balance) {
+    return NextResponse.json(
+      { error: "Payment exceeds remaining balance" },
+      { status: 400 }
+    );
+  }
+
   const payment = await prisma.payment.create({
     data: {
       loanId,
       amount: parsed.data.amount,
-      paymentDate: new Date(parsed.data.paymentDate),
+      paymentDate: new Date(`${parsed.data.paymentDate}T00:00:00.000Z`),
       source: "MANUAL",
       status: "PENDING",
-      createdById: token.sub!,
+      createdById: token.sub,
     },
     include: { loan: { select: { id: true } } },
   });

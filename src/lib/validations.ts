@@ -33,9 +33,24 @@ export const loanSchema = z.object({
   path: ["endDate"],
 });
 
+/** Bulk reassign: JSON `null` unassigns; non-empty string is target staff id. Omitted, `""`, or wrong type fails. */
+export const reassignCustomersSchema = z.object({
+  assigneeId: z.union([z.string().min(1), z.null()]),
+});
+
 export const paymentSchema = z.object({
   amount: z.number().int().positive(),
-  paymentDate: z.string(),
+  paymentDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid payment date")
+    .refine((value) => {
+      const date = new Date(`${value}T00:00:00.000Z`);
+      return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    }, "Invalid payment date")
+    .refine((value) => {
+      const today = new Date().toISOString().slice(0, 10);
+      return value <= today;
+    }, "Payment date cannot be in the future"),
 });
 
 export function withPhoneNormalized<T extends { phone: string }>(data: T) {

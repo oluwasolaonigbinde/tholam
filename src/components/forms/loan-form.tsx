@@ -84,19 +84,20 @@ export function LoanForm() {
     }
   }
 
+  const inputClass = "w-full px-3.5 py-2.5 border border-slate-200 dark:border-slate-600 rounded-xl bg-white dark:bg-slate-700 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none transition-all";
+  const labelClass = "block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5";
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-          Customer *
-        </label>
+        <label className={labelClass}>Customer *</label>
         <select
           value={form.customerId}
           onChange={(e) =>
             setForm((f) => ({ ...f, customerId: e.target.value, guarantorId: "" }))
           }
           required
-          className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
+          className={inputClass}
         >
           <option value="">— Select —</option>
           {customers.map((c) => (
@@ -108,15 +109,13 @@ export function LoanForm() {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-          Guarantor *
-        </label>
+        <label className={labelClass}>Guarantor *</label>
         <select
           value={form.guarantorId}
           onChange={(e) => setForm((f) => ({ ...f, guarantorId: e.target.value }))}
           required
           disabled={!form.customerId || guarantors.length === 0}
-          className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
+          className={`${inputClass} disabled:opacity-50`}
         >
           <option value="">
             {guarantors.length === 0 ? "Add guarantors to customer first" : "— Select —"}
@@ -129,83 +128,79 @@ export function LoanForm() {
         </select>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            Principal (₦) *
-          </label>
-          <input
-            type="number"
-            min="1"
-            step="1"
-            value={form.principal}
-            onChange={(e) => setForm((f) => ({ ...f, principal: e.target.value }))}
-            required
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            Interest Rate (%)
-          </label>
-          <input
-            type="number"
-            min="0"
-            step="1"
-            value={form.interestRatePercent}
-            onChange={(e) => setForm((f) => ({ ...f, interestRatePercent: e.target.value }))}
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            Total Repayable (₦)
-          </label>
-          <div className="px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-            {totalRepayable !== "" ? `₦${Number(totalRepayable).toLocaleString()}` : "—"}
+      <div className="pt-2">
+        <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-4">Loan Amount</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label className={labelClass}>Principal (₦) *</label>
+            <input
+              type="number"
+              min="1"
+              step="1"
+              value={form.principal}
+              onChange={(e) => setForm((f) => ({ ...f, principal: e.target.value }))}
+              required
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>Interest Rate (%)</label>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              value={form.interestRatePercent}
+              onChange={(e) => setForm((f) => ({ ...f, interestRatePercent: e.target.value }))}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>Total Repayable (₦)</label>
+            <div className="px-3.5 py-2.5 border border-slate-100 dark:border-slate-600 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm font-semibold text-slate-700 dark:text-slate-300">
+              {totalRepayable !== "" ? `₦${Number(totalRepayable).toLocaleString()}` : "—"}
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            Start Date *
-          </label>
-          <input
-            type="date"
-            value={form.startDate}
-            onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))}
-            required
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-            End Date *
-          </label>
-          <input
-            type="date"
-            value={form.endDate}
-            onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))}
-            required
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700"
-          />
+      <div className="pt-2">
+        <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-4">Loan Period</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className={labelClass}>Start Date *</label>
+            <input
+              type="date"
+              value={form.startDate}
+              onChange={(e) => setForm((f) => ({ ...f, startDate: e.target.value }))}
+              required
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className={labelClass}>End Date *</label>
+            <input
+              type="date"
+              value={form.endDate}
+              onChange={(e) => setForm((f) => ({ ...f, endDate: e.target.value }))}
+              required
+              className={inputClass}
+            />
+          </div>
         </div>
       </div>
 
-      <div className="flex gap-2">
+      <div className="flex gap-3 pt-4 border-t border-slate-100 dark:border-slate-700/50">
         <button
           type="submit"
           disabled={loading}
-          className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:bg-emerald-400 text-white font-medium rounded-lg"
+          className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-sm font-semibold rounded-xl shadow-sm shadow-emerald-600/20 hover:shadow-md transition-all"
         >
           {loading ? "Creating..." : "Create Loan"}
         </button>
         <button
           type="button"
           onClick={() => router.back()}
-          className="px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg"
+          className="px-5 py-2.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-sm font-medium text-slate-700 dark:text-slate-300 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-600 transition-all"
         >
           Cancel
         </button>

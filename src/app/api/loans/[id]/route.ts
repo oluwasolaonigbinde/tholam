@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
 import { prisma } from "@/lib/db";
+import { getAuthToken, type AuthenticatedToken } from "@/lib/session";
 
 async function checkAccess(
-  token: { sub: string; role: string },
+  token: AuthenticatedToken,
   loanId: string
 ) {
   const loan = await prisma.loan.findUnique({
@@ -19,7 +19,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  const token = await getAuthToken(req);
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
